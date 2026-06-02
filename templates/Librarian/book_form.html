@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ form_title }}{% endblock %}
+
+{% block content %}
+<section class="panel" style="max-width:680px;margin:0 auto;">
+    <h1>{{ form_title }}</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        <label for="title">Title</label>
+        <input id="title" name="title" value="{{ book.title|default:'' }}" required>
+
+        <label for="author">Author</label>
+        <input id="author" name="author" value="{{ book.author|default:'' }}" required>
+
+        <label for="category">Category</label>
+        <input id="category" name="category" value="{{ book.category|default:'' }}" required>
+
+        <label for="publication_date">Publication Date</label>
+        <input id="publication_date" name="publication_date" type="date" value="{{ book.publication_date|date:'Y-m-d' }}" required>
+
+        <div class="actions" style="margin-top:22px;">
+            <button class="success" type="submit">Save Book</button>
+            <a class="button secondary" href="{% url 'book_list' %}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

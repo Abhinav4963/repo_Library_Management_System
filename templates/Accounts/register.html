@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<style>
+    .register-box {
+        backdrop-filter: blur(18px);
+        background: rgba(255, 255, 255, 0.58);
+        border: 1px solid rgba(255, 255, 255, 0.64);
+        border-radius: 18px;
+        box-shadow: 0 20px 60px rgba(31, 41, 55, 0.13);
+        margin: 0 auto;
+        max-width: 460px;
+        padding: 34px;
+    }
+    h2 {
+        color: #10343d;
+        margin: 0 0 8px;
+        text-align: center;
+    }
+    .subtitle {
+        color: #536271;
+        margin: 0 0 24px;
+        text-align: center;
+    }
+    label {
+        display: block;
+        font-weight: bold;
+        margin-top: 14px;
+    }
+    input {
+        background: rgba(255, 255, 255, 0.66);
+        border: 1px solid rgba(103, 121, 137, 0.32);
+        border-radius: 12px;
+        box-sizing: border-box;
+        font-size: 15px;
+        margin-top: 6px;
+        padding: 10px;
+        width: 100%;
+    }
+    input:focus {
+        border-color: #1f7a4d;
+        outline: 3px solid rgba(31, 122, 77, 0.15);
+    }
+    button {
+        background: linear-gradient(135deg, #1f7a4d, #116346);
+        border: 0;
+        border-radius: 999px;
+        box-shadow: 0 9px 20px rgba(18, 52, 59, 0.18);
+        color: #ffffff;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        margin-top: 22px;
+        padding: 12px;
+        width: 100%;
+    }
+    button:hover {
+        filter: brightness(1.05);
+        transform: translateY(-1px);
+    }
+    .message {
+        background: #fff4f4;
+        border: 1px solid #ffd1d1;
+        border-radius: 6px;
+        color: #b00020;
+        padding: 10px;
+        text-align: center;
+        margin-bottom: 12px;
+    }
+    .login-link {
+        margin-bottom: 0;
+        text-align: center;
+    }
+    .login-link a {
+        color: #1f7a4d;
+        font-weight: bold;
+        text-decoration: none;
+    }
+</style>
+
+<div class="register-box">
+    <h2>Student Registration</h2>
+    <p class="subtitle">Create a student account to access the library system.</p>
+
+    <form method="post" action="{% url 'register' %}">
+        {% csrf_token %}
+
+        <label for="name">Name</label>
+        <input type="text" name="name" id="name" required>
+
+        <label for="email">Email</label>
+        <input type="email" name="email" id="email" required>
+
+        <label for="course">Course</label>
+        <input type="text" name="course" id="course" required>
+
+        <label for="age">Age</label>
+        <input type="number" name="age" id="age" min="1" required>
+
+        <label for="username">Username</label>
+        <input type="text" name="username" id="username" required>
+
+        <label for="password">Password</label>
+        <input type="password" name="password" id="password" required>
+
+        <button type="submit">Register</button>
+    </form>
+
+    <p class="login-link">
+        Already have an account?
+        <a href="{% url 'login' %}">Login</a>
+    </p>
+</div>
+{% endblock %}

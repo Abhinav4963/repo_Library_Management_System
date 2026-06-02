@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+
+{% block title %}Librarian Dashboard{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <h1>Librarian Dashboard</h1>
+    <p class="subtitle">Welcome, {{ username }}. Manage books, borrow requests, returns, and cash fine verification.</p>
+
+    <div class="stats">
+        <div class="stat"><span>Total Books</span><strong>{{ total_books }}</strong></div>
+        <div class="stat"><span>Categories</span><strong>{{ category_count }}</strong></div>
+        <div class="stat"><span>Authors</span><strong>{{ author_count }}</strong></div>
+        <div class="stat"><span>Pending Requests</span><strong>{{ pending_requests }}</strong></div>
+        <div class="stat"><span>Borrowed Books</span><strong>{{ borrowed_books }}</strong></div>
+    </div>
+
+    <div class="actions">
+        <a class="button success" href="{% url 'book_add' %}">Add Book</a>
+        <a class="button" href="{% url 'book_list' %}">View Books</a>
+    </div>
+</section>
+
+<div class="grid" style="margin-top:18px;">
+    <section class="panel">
+        <h2>Borrow Requests</h2>
+        {% if borrow_requests %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Email</th>
+                        <th>Book</th>
+                        <th>Requested On</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for borrow in borrow_requests %}
+                        <tr>
+                            <td>{{ borrow.student_email }}</td>
+                            <td>{{ borrow.book.title }}</td>
+                            <td>{{ borrow.borrowed_on }}</td>
+                            <td>
+                                <form method="post" action="{% url 'accept_borrow_request' borrow.id %}">
+                                    {% csrf_token %}
+                                    <button class="success" type="submit">Accept</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty">No pending borrow requests.</div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>Return Requests</h2>
+        {% if return_requests %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Email</th>
+                        <th>Book</th>
+                        <th>Fine</th>
+                        <th>Fine Payment</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for borrow in return_requests %}
+                        <tr>
+                            <td>{{ borrow.student_email }}</td>
+                            <td>{{ borrow.book.title }}</td>
+                            <td>Rs.{{ borrow.fine_amount }}</td>
+                            <td>{{ borrow.get_fine_payment_status_display }}</td>
+                            <td>
+                                <form method="post" action="{% url 'accept_return_request' borrow.id %}">
+                                    {% csrf_token %}
+                                    <button class="success" type="submit">Accept Return</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty">No pending return requests.</div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>Cash Fine Verification</h2>
+        {% if cash_requests %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Email</th>
+                        <th>Book</th>
+                        <th>Amount</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for borrow in cash_requests %}
+                        <tr>
+                            <td>{{ borrow.student_email }}</td>
+                            <td>{{ borrow.book.title }}</td>
+                            <td>Rs.{{ borrow.fine_paid_amount }}</td>
+                            <td>
+                                <form method="post" action="{% url 'verify_cash_fine_payment' borrow.id %}">
+                                    {% csrf_token %}
+                                    <button class="warning" type="submit">Verify Cash</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty">No cash payments waiting for verification.</div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>Active Borrows</h2>
+        {% if active_borrows %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Email</th>
+                        <th>Book</th>
+                        <th>Due At</th>
+                        <th>Overdue Minutes</th>
+                        <th>Fine</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for borrow in active_borrows %}
+                        <tr>
+                            <td>{{ borrow.student_email }}</td>
+                            <td>{{ borrow.book.title }}</td>
+                            <td>{{ borrow.due_at }}</td>
+                            <td>{{ borrow.overdue_minutes }}</td>
+                            <td>Rs.{{ borrow.fine_amount }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty">No active borrowed books.</div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>Recently Added Books</h2>
+        {% if recent_books %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Category</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in recent_books %}
+                        <tr>
+                            <td>{{ book.title }}</td>
+                            <td>{{ book.author }}</td>
+                            <td>{{ book.category }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty">No books added yet.</div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>Category Stock</h2>
+        {% if category_stock %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Books</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in category_stock %}
+                        <tr>
+                            <td>{{ row.category }}</td>
+                            <td>{{ row.total }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty">No category stock yet.</div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

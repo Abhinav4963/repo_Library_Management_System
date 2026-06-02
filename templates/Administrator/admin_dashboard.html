@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <h1>Admin Dashboard</h1>
+    <p class="subtitle">Welcome, {{ username }}. View library stock and reports.</p>
+
+    <div class="stats">
+        <div class="stat"><span>Total Users</span><strong>{{ user_count }}</strong></div>
+        <div class="stat"><span>Total Students</span><strong>{{ student_count }}</strong></div>
+        <div class="stat"><span>Total Librarians</span><strong>{{ librarian_count }}</strong></div>
+        <div class="stat"><span>Total Books</span><strong>{{ book_count }}</strong></div>
+        <div class="stat"><span>Borrowed Books</span><strong>{{ borrowed_count }}</strong></div>
+        <div class="stat"><span>Current Fine Amount</span><strong>Rs.{{ total_fines }}</strong></div>
+    </div>
+
+    <p><a class="button" href="{% url 'book_list' %}">View Books</a></p>
+</section>
+
+<div class="grid" style="margin-top:18px;">
+    <section class="panel">
+        <h2>Recent Borrow Activity</h2>
+        {% if recent_borrows %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Email</th>
+                        <th>Book</th>
+                        <th>Status</th>
+                        <th>Due At</th>
+                        <th>Fine</th>
+                        <th>Fine Payment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for borrow in recent_borrows %}
+                        <tr>
+                            <td>{{ borrow.student_email }}</td>
+                            <td>{{ borrow.book.title }}</td>
+                            <td><span class="badge">{{ borrow.get_status_display }}</span></td>
+                            <td>{{ borrow.due_at|default:'-' }}</td>
+                            <td>Rs.{{ borrow.fine_amount }}</td>
+                            <td>{{ borrow.get_fine_payment_status_display }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty">No borrow activity yet.</div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>Latest Books</h2>
+        {% if latest_books %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Category</th>
+                        <th>Publication Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in latest_books %}
+                        <tr>
+                            <td>{{ book.title }}</td>
+                            <td>{{ book.author }}</td>
+                            <td>{{ book.category }}</td>
+                            <td>{{ book.publication_date }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty">No books added yet.</div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>Category Stock</h2>
+        {% if category_stock %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Books</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in category_stock %}
+                        <tr>
+                            <td>{{ row.category }}</td>
+                            <td>{{ row.total }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty">No categories yet.</div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>Students</h2>
+        {% if students %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Course</th>
+                        <th>Age</th>
+                        <th>Username</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                        <tr>
+                            <td>{{ student.name }}</td>
+                            <td>{{ student.email }}</td>
+                            <td>{{ student.course }}</td>
+                            <td>{{ student.age }}</td>
+                            <td>{{ student.username }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty">No students registered yet.</div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>Librarians</h2>
+        {% if librarians %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Qualification</th>
+                        <th>Phone</th>
+                        <th>Username</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for librarian in librarians %}
+                        <tr>
+                            <td>{{ librarian.name }}</td>
+                            <td>{{ librarian.qualification }}</td>
+                            <td>{{ librarian.phone }}</td>
+                            <td>{{ librarian.username }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty">No librarians added yet.</div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>All Books</h2>
+        {% if books %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Category</th>
+                        <th>Publication Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                        <tr>
+                            <td>{{ book.title }}</td>
+                            <td>{{ book.author }}</td>
+                            <td>{{ book.category }}</td>
+                            <td>{{ book.publication_date }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty">No books added yet.</div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>Fine Payment Status</h2>
+        {% if recent_borrows %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Email</th>
+                        <th>Book</th>
+                        <th>Fine Amount</th>
+                        <th>Paid Amount</th>
+                        <th>Payment Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for borrow in recent_borrows %}
+                        <tr>
+                            <td>{{ borrow.student_email }}</td>
+                            <td>{{ borrow.book.title }}</td>
+                            <td>Rs.{{ borrow.fine_amount }}</td>
+                            <td>Rs.{{ borrow.fine_paid_amount }}</td>
+                            <td>{{ borrow.get_fine_payment_status_display }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty">No fine payment records yet.</div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Library Management{% endblock %}</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background:
+                radial-gradient(circle at 12% 10%, rgba(52, 211, 153, 0.22), transparent 28%),
+                radial-gradient(circle at 82% 4%, rgba(56, 189, 248, 0.25), transparent 30%),
+                linear-gradient(135deg, #dfeef4 0%, #eef7f2 46%, #f7fbff 100%);
+            background-attachment: fixed;
+            color: #1b2733;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+        }
+        a { color: inherit; }
+        .navbar {
+            align-items: center;
+            backdrop-filter: blur(18px);
+            background: rgba(13, 55, 68, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 0 0 22px 22px;
+            box-shadow: 0 18px 45px rgba(18, 52, 59, 0.20);
+            display: flex;
+            justify-content: space-between;
+            margin: 0 auto;
+            max-width: 1180px;
+            padding: 16px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .brand {
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: flex-end;
+        }
+        .nav-links a {
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            color: #e9fbff;
+            font-size: 15px;
+            padding: 8px 12px;
+            text-decoration: none;
+            transition: 0.18s ease;
+        }
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+        .page {
+            margin: 0 auto;
+            max-width: 1180px;
+            padding: 34px 22px 48px;
+        }
+        .panel {
+            backdrop-filter: blur(18px);
+            background: rgba(255, 255, 255, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.62);
+            border-radius: 18px;
+            box-shadow: 0 20px 60px rgba(31, 41, 55, 0.13);
+            padding: 24px;
+        }
+        .grid {
+            display: grid;
+            gap: 18px;
+        }
+        .stats {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            margin-bottom: 18px;
+        }
+        .stat {
+            background: rgba(255, 255, 255, 0.54);
+            border: 1px solid rgba(255, 255, 255, 0.66);
+            border-radius: 16px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58);
+            padding: 16px;
+        }
+        .stat span {
+            color: #536271;
+            display: block;
+            font-size: 14px;
+        }
+        .stat strong {
+            color: #116346;
+            display: block;
+            font-size: 28px;
+            margin-top: 6px;
+        }
+        h1, h2, h3 { color: #10343d; margin-top: 0; }
+        .subtitle { color: #536271; margin-top: -8px; }
+        table {
+            background: rgba(255, 255, 255, 0.38);
+            border-collapse: collapse;
+            border-radius: 14px;
+            overflow: hidden;
+            width: 100%;
+        }
+        th, td {
+            border-bottom: 1px solid rgba(151, 171, 187, 0.30);
+            padding: 12px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            color: #2f4655;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.58);
+        }
+        .button, button {
+            background: linear-gradient(135deg, #12343b, #175364);
+            border: 0;
+            border-radius: 999px;
+            box-shadow: 0 9px 20px rgba(18, 52, 59, 0.18);
+            color: #ffffff;
+            cursor: pointer;
+            display: inline-block;
+            font: inherit;
+            font-weight: bold;
+            padding: 9px 13px;
+            text-decoration: none;
+            transition: 0.18s ease;
+            white-space: nowrap;
+        }
+        .button:hover, button:hover {
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+        }
+        .button.secondary { background: linear-gradient(135deg, #64748b, #475569); }
+        .button.danger, button.danger { background: linear-gradient(135deg, #b91c1c, #7f1d1d); }
+        .button.success, button.success { background: linear-gradient(135deg, #1f7a4d, #116346); }
+        .button.warning, button.warning { background: linear-gradient(135deg, #b45309, #92400e); }
+        .actions {
+            align-items: center;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        input {
+            background: rgba(255, 255, 255, 0.66);
+            border: 1px solid rgba(103, 121, 137, 0.32);
+            border-radius: 12px;
+            font: inherit;
+            padding: 10px;
+            width: 100%;
+        }
+        input:focus {
+            border-color: #1f7a4d;
+            outline: 4px solid rgba(31, 122, 77, 0.14);
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 14px 0 6px;
+        }
+        .messages {
+            list-style: none;
+            margin: 0 0 18px;
+            padding: 0;
+        }
+        .messages li {
+            backdrop-filter: blur(12px);
+            background: rgba(220, 252, 231, 0.78);
+            border: 1px solid rgba(134, 239, 172, 0.78);
+            border-radius: 14px;
+            color: #166534;
+            margin-bottom: 8px;
+            padding: 10px 12px;
+        }
+        .messages li.error {
+            background: rgba(255, 244, 244, 0.82);
+            border-color: #ffd1d1;
+            color: #b00020;
+        }
+        .badge {
+            background: rgba(224, 242, 254, 0.78);
+            border-radius: 999px;
+            color: #075985;
+            display: inline-block;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 4px 8px;
+        }
+        .empty {
+            background: rgba(255, 255, 255, 0.46);
+            border: 1px solid rgba(255, 255, 255, 0.58);
+            border-radius: 14px;
+            color: #536271;
+            padding: 14px;
+        }
+        .layout {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: 220px 1fr;
+        }
+        .sidebar {
+            align-self: start;
+            backdrop-filter: blur(18px);
+            background: rgba(255, 255, 255, 0.54);
+            border: 1px solid rgba(255, 255, 255, 0.64);
+            border-radius: 18px;
+            box-shadow: 0 16px 42px rgba(31, 41, 55, 0.10);
+            padding: 12px;
+        }
+        .sidebar a {
+            border-radius: 12px;
+            color: #12343b;
+            display: block;
+            font-weight: bold;
+            padding: 11px 12px;
+            text-decoration: none;
+        }
+        .sidebar a.active,
+        .sidebar a:hover {
+            background: rgba(231, 245, 239, 0.82);
+            color: #1f7a4d;
+        }
+        @media (max-width: 760px) {
+            .navbar {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 10px;
+                border-radius: 0 0 18px 18px;
+                padding: 16px 18px;
+            }
+            .nav-links { justify-content: flex-start; }
+            .layout { grid-template-columns: 1fr; }
+            table, thead, tbody, tr, th, td { display: block; }
+            thead { display: none; }
+            tr {
+                background: rgba(255, 255, 255, 0.50);
+                border: 1px solid rgba(255, 255, 255, 0.62);
+                border-radius: 14px;
+                margin-bottom: 12px;
+                padding: 8px;
+            }
+            td { border: 0; padding: 7px 4px; }
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <a class="brand" href="{% url 'login' %}">Library Management</a>
+    <div class="nav-links">
+        {% if request.session.role == 'admin' %}
+            <a href="{% url 'admin_dashboard' %}">Admin Dashboard</a>
+            <a href="{% url 'book_list' %}">Books</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% elif request.session.role == 'librarian' %}
+            <a href="{% url 'librarian_dashboard' %}">Librarian Dashboard</a>
+            <a href="{% url 'book_list' %}">Books</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% elif request.session.role == 'student' %}
+            <a href="{% url 'student_dashboard_alt' %}">Student Dashboard</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'register' %}">Student Register</a>
+        {% endif %}
+    </div>
+</nav>
+
+<main class="page">
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

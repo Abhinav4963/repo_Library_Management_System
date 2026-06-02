@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="layout">
+    <aside class="sidebar">
+        <a href="{% url 'student_dashboard_alt' %}" class="{% if section == 'dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{% url 'student_dashboard_alt' %}?section=my-books" class="{% if section == 'my-books' %}active{% endif %}">My Books</a>
+        <a href="{% url 'student_dashboard_alt' %}?section=available-books" class="{% if section == 'available-books' %}active{% endif %}">Available Books</a>
+    </aside>
+
+    <div class="grid">
+        {% if section == 'my-books' %}
+            <section class="panel">
+                <h1>My Books</h1>
+                <p class="subtitle">Track due dates, return requests, fines, and payment status.</p>
+
+                {% if borrow_rows %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Book</th>
+                                <th>Due Date</th>
+                                <th>Overdue Minutes</th>
+                                <th>Fine</th>
+                                <th>Fine Payment</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for borrow in borrow_rows %}
+                                <tr>
+                                    <td>{{ borrow.book.title }}</td>
+                                    <td>{{ borrow.due_date|default:'-' }}</td>
+                                    <td>{{ borrow.overdue_minutes }}</td>
+                                    <td>Rs.{{ borrow.fine_amount }}</td>
+                                    <td>{{ borrow.get_fine_payment_status_display }}</td>
+                                    <td><span class="badge">{{ borrow.get_status_display }}</span></td>
+                                    <td>
+                                        <div class="actions">
+                                            {% if borrow.status == 'borrowed' %}
+                                                <form method="post" action="{% url 'request_return' borrow.id %}">
+                                                    {% csrf_token %}
+                                                    <button type="submit">Request Return</button>
+                                                </form>
+                                            {% endif %}
+
+                                            {% if borrow.fine_amount > 0 and not borrow.fine_is_paid %}
+                                                <form method="post" action="{% url 'pay_fine_online' borrow.id %}">
+                                                    {% csrf_token %}
+                                                    <button class="success" type="submit">Pay Online</button>
+                                                </form>
+                                                <form method="post" action="{% url 'report_cash_fine_payment' borrow.id %}">
+                                                    {% csrf_token %}
+                                                    <button class="warning" type="submit">Cash Paid</button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="empty">You have no book requests yet.</div>
+                {% endif %}
+            </section>
+        {% elif section == 'available-books' %}
+            <section class="panel">
+                <h1>Available Books</h1>
+                <p class="subtitle">Request a book and wait for librarian approval.</p>
+
+                {% if books %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Author</th>
+                                <th>Category</th>
+                                <th>Publication Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for book in books %}
+                                <tr>
+                                    <td>{{ book.title }}</td>
+                                    <td>{{ book.author }}</td>
+                                    <td>{{ book.category }}</td>
+                                    <td>{{ book.publication_date }}</td>
+                                    <td>
+                                        {% if book.id in active_book_ids %}
+                                            <span class="badge">Requested</span>
+                                        {% else %}
+                                            <form method="post" action="{% url 'borrow_book' book.id %}">
+                                                {% csrf_token %}
+                                                <button class="success" type="submit">Request Borrow</button>
+                                            </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="empty">No books are available yet.</div>
+                {% endif %}
+            </section>
+        {% else %}
+            <section class="panel">
+                <h1>Student Dashboard</h1>
+                <p class="subtitle">Welcome, {{ username }}. Your library account summary is below.</p>
+
+                <div class="stats">
+                    <div class="stat"><span>Active Records</span><strong>{{ active_borrows|length }}</strong></div>
+                    <div class="stat"><span>Available Books</span><strong>{{ books|length }}</strong></div>
+                </div>
+
+                {% if student %}
+                    <table>
+                        <tr>
+                            <th>Name</th>
+                            <td>{{ student.name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Email</th>
+                            <td>{{ student.email }}</td>
+                        </tr>
+                        <tr>
+                            <th>Course</th>
+                            <td>{{ student.course }}</td>
+                        </tr>
+                        <tr>
+                            <th>Age</th>
+                            <td>{{ student.age }}</td>
+                        </tr>
+                    </table>
+                {% endif %}
+            </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
